@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Invoice</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f4f7f6;
+        }
+
+        .invoice-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .invoice-header {
+            text-align: center;
+            border-bottom: 3px solid #34495e;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .invoice-header h2 {
+            margin: 0;
+            font-size: 28px;
+            color: #34495e;
+        }
+
+        .invoice-header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .invoice-details {
+            border-bottom: 1px dashed #bdc3c7;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .invoice-details .invoice-item {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .invoice-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 16px;
+        }
+
+        #invoice-items-list .invoice-item {
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .invoice-total {
+            border-top: 2px solid #34495e;
+            margin-top: 20px;
+            padding-top: 15px;
+            text-align: right;
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .invoice-total span {
+            color: #27ae60;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 12px 25px;
+            margin-top: 20px;
+            background-color: #3498db;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="invoice-container">
+        <div class="invoice-header">
+            <h2>فاتورة مبيعات</h2>
+            <p>التاريخ: <span id="invoice-date"></span></p>
+        </div>
+        <div class="invoice-details">
+            <div class="invoice-item">
+                <span>المنتج</span>
+                <span>السعر</span>
+            </div>
+            <div id="invoice-items-list">
+            </div>
+        </div>
+        <div class="invoice-total">
+            الإجمالي: <span id="invoice-total-value">0.00 EGP</span>
+        </div>
+    </div>
+
+    <a href=".." class="back-button">
+        إضافة طلب جديد
+    </a>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const storedCart = localStorage.getItem('cartItems');
+            const cart = storedCart ? JSON.parse(storedCart) : [];
+
+            const invoiceItemsList = document.getElementById('invoice-items-list');
+            const invoiceTotalValue = document.getElementById('invoice-total-value');
+            const invoiceDate = document.getElementById('invoice-date');
+
+            let total = 0;
+
+            cart.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'invoice-item';
+                itemDiv.innerHTML = `<span>${item.name}</span><span>${item.price} جنيه</span>`;
+                invoiceItemsList.appendChild(itemDiv);
+                total += parseFloat(item.price);
+            });
+
+            invoiceTotalValue.innerText = `${total.toFixed(2)} EGP`;
+
+            const today = new Date();
+            invoiceDate.innerText = today.toLocaleDateString('ar-EG', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            localStorage.removeItem('cartItems');
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Sales Point</title>
+    <style>
+        /* General Styles and Fonts */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h2,
+        h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        /* Buttons */
+        button {
+            padding: 12px 24px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        #start-button,
+        #add-to-cart-button {
+            background-color: #2ecc71;
+            /* Green */
+            color: white;
+        }
+
+        #stop-button,
+        #clear-cart-button {
+            background-color: #e74c3c;
+            /* Red */
+            color: white;
+        }
+
+        #search-button {
+            background-color: #3498db;
+            /* Blue */
+            color: white;
+        }
+
+        #checkout-button {
+            background-color: #f39c12;
+            /* Orange */
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Input Field */
+        #search-input {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            width: 300px;
+            font-size: 16px;
+        }
+
+        /* Main Containers */
+        #reader {
+            width: 100%;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        #product-info {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        #cart-container {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 30px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            text-align: right;
+        }
+
+        /* Product Details */
+        #product-info p {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        #product-name,
+        #product-price {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        /* Cart Details */
+        #cart-items {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        #cart-items li {
+            padding: 12px 0;
+            border-bottom: 1px dashed #ecf0f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #cart-items li span {
+            font-size: 16px;
+        }
+
+        #total-price {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 20px;
+            color: #2c3e50;
+            text-align: left;
+        }
+
+        #total-price span {
+            float: right;
+        }
+
+        /* Checkout Message */
+        #checkout-message {
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 20px;
+            display: none;
+            text-align: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+
+            #product-info,
+            #cart-container {
+                padding: 20px;
+            }
+
+            button {
+                font-size: 16px;
+                padding: 10px 20px;
+            }
+
+            #search-input {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+    <h2>نقطة بيع</h2>
+
+    <div style="margin-bottom: 20px;">
+        <button id="start-button">افتح الكاميرا</button>
+        <button id="stop-button" disabled>اغلق الكاميرا</button>
+    </div>
+
+    <div id="reader"></div>
+
+    <div id="product-info">
+        <div style="margin-bottom: 20px;">
+            <input type="text" id="search-input" placeholder="بحث بالاسم أو الباركود...">
+            <button id="search-button">بحث</button>
+        </div>
+        <h3>تفاصيل المنتج</h3>
+        <p>الاسم: <span id="product-name">...</span></p>
+        <p>السعر: <span id="product-price">...</span></p>
+        <button id="add-to-cart-button" disabled>أضف للسلة</button>
+    </div>
+
+    <div id="cart-container">
+        <h3>عربة التسوق</h3>
+        <ul id="cart-items">
+        </ul>
+        <div id="total-price"> الإجمالي: <span class="total-value">0.00 EGP</span> </div>
+        <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+            <button id="checkout-button">دفع</button>
+            <button id="clear-cart-button">إفراغ السلة</button>
+        </div>
+    </div>
+
+    <div id="checkout-message">
+        تمت عملية الدفع بنجاح!
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script>
+        const searchInput = document.getElementById('search-input');
+        const searchButton = document.getElementById('search-button');
+
+        const html5QrCode = new Html5Qrcode("reader");
+        const productName = document.getElementById('product-name');
+        const productPrice = document.getElementById('product-price');
+
+        const startButton = document.getElementById('start-button');
+        const stopButton = document.getElementById('stop-button');
+        const addToCartButton = document.getElementById('add-to-cart-button');
+        const checkoutButton = document.getElementById('checkout-button');
+        const clearCartButton = document.getElementById('clear-cart-button');
+
+        const cartItemsList = document.getElementById('cart-items');
+        const totalDisplay = document.querySelector('.total-value');
+        const checkoutMessage = document.getElementById('checkout-message');
+
+        let currentProduct = null;
+        let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+
+        const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+        function updateCartDisplay() {
+            cartItemsList.innerHTML = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>${item.name}</span><span>${item.price} جنيه</span>`;
+
+                const removeBtn = document.createElement('button');
+                removeBtn.innerText = 'إزالة';
+                removeBtn.style.cssText = 'padding: 5px 10px; font-size: 14px; background-color: #e74c3c; color: white; border-radius: 5px; margin-left: 10px;';
+                removeBtn.onclick = () => {
+                    cart.splice(index, 1);
+                    localStorage.setItem('cartItems', JSON.stringify(cart));
+                    updateCartDisplay();
+                };
+                li.appendChild(removeBtn);
+
+                cartItemsList.appendChild(li);
+                total += parseFloat(item.price);
+            });
+
+            totalDisplay.innerText = total.toFixed(2) + " EGP";
+            localStorage.setItem('cartItems', JSON.stringify(cart));
+        }
+
+        function fetchProductInfo(query) {
+            // هذا هو المسار الموحد الذي سيتعامل معه الخادم
+            fetch(`/api/search/${query}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        productName.innerText = "غير معروف";
+                        productPrice.innerText = "---";
+                        currentProduct = null;
+                        addToCartButton.disabled = true;
+                    } else {
+                        productName.innerText = data.name;
+                        productPrice.innerText = data.price + " جنيه";
+                        currentProduct = data;
+                        addToCartButton.disabled = false;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    productName.innerText = "خطأ في الاتصال";
+                    productPrice.innerText = "---";
+                    currentProduct = null;
+                    addToCartButton.disabled = true;
+                });
+        }
+
+        searchButton.addEventListener('click', () => {
+            const query = searchInput.value;
+            if (query) {
+                fetchProductInfo(query);
+            }
+        });
+
+        startButton.addEventListener('click', () => {
+            html5QrCode.start({ facingMode: "environment" }, config,
+                (decodedText) => {
+                    fetchProductInfo(decodedText);
+                },
+                (errorMessage) => { });
+
+            startButton.disabled = true;
+            stopButton.disabled = false;
+        });
+
+        stopButton.addEventListener('click', () => {
+            html5QrCode.stop().then(() => {
+                console.log("تم إيقاف الكاميرا.");
+                startButton.disabled = false;
+                stopButton.disabled = true;
+                productName.innerText = "...";
+                productPrice.innerText = "...";
+                currentProduct = null;
+                addToCartButton.disabled = true;
+            });
+        });
+
+        addToCartButton.addEventListener('click', () => {
+            if (currentProduct) {
+                cart.push(currentProduct);
+                updateCartDisplay();
+
+                productName.innerText = "...";
+                productPrice.innerText = "...";
+                currentProduct = null;
+                addToCartButton.disabled = true;
+            }
+        });
+
+        checkoutButton.addEventListener('click', () => {
+            if (cart.length > 0) {
+                localStorage.setItem('cartItems', JSON.stringify(cart));
+                window.location.href = 'invoice/';
+            } else {
+                alert("عربة التسوق فارغة.");
+            }
+        });
+
+        clearCartButton.addEventListener('click', () => {
+            localStorage.removeItem('cartItems');
+            cart = [];
+            updateCartDisplay();
+        });
+
+        // Initial load
+        updateCartDisplay();
+    </script>
+</body>
+
+</html>
